@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wedding">
+<title>Wedding Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f4;--card:#fff;--ink:#13302b;--mute:#5d736e;--em:#0f5c4d;--gold:#c79a3b;--line:#d7e2de;--bad:#b3372f;color-scheme:light}
+:root[data-mode=dark]{--bg:#0e1614;--card:#18211f;--ink:#e9f0ee;--mute:#9fb0ac;--gold:#d9b05a;--line:#2c3a37;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,.big{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0}h2{font-size:1.25rem;margin:24px 0 10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:0 0 auto;border:0;background:none;color:var(--mute);padding:16px 14px;border-top:3px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--gold);font-weight:600}
+main{max-width:980px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 24px}
+@media(min-width:900px){body{padding:0 0 0 200px}nav{top:0;right:auto;width:200px;flex-direction:column;border:0;border-right:1px solid var(--line)}nav button{text-align:left;padding:12px 20px;border:0;border-left:3px solid transparent}}
+button,input,select{font:inherit;cursor:pointer}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.btn{background:var(--em);color:#fff;border:0;border-radius:8px;padding:10px 16px}.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.hero{background:var(--hero,#0f4a3f);color:#fff;border-radius:16px 16px 0 0;padding:28px 20px;text-align:center}
+.hero .big{font-size:clamp(3.5rem,18vw,6rem);line-height:1;color:#f0cf7e}
+.songket{height:18px;margin-bottom:16px;background:conic-gradient(from 150deg at 50% 0,#c79a3b 60deg,var(--hero,#0f4a3f) 0) 0 0/18px 18px;transform:scaleY(-1);border-radius:6px 6px 0 0}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.box b{display:block;font-size:1.3rem}
+small{color:var(--mute)}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--gold)}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.row>div{flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+.row input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--em)}.done>div{opacity:.55;text-decoration:line-through}.bad{color:var(--bad)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tools input,.tools select{flex:1;min-width:130px;width:auto}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(460px,94vw);padding:20px}dialog::backdrop{background:#0008}label{display:block;margin-bottom:10px;font-size:.9rem}
+.cover{display:block;width:100%;max-height:60vh;object-fit:cover;border-radius:16px;margin-bottom:12px}
+.ev{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0}.ev figure{margin:0;text-align:center;font-size:.8rem}.ev img{display:block;width:72px;height:72px;object-fit:cover;border-radius:8px}
+.del{border:1px solid var(--line);background:none;color:var(--bad);border-radius:8px;padding:8px 10px;flex:none}#toast{position:fixed;left:16px;right:16px;bottom:90px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px;border-radius:8px;z-index:9}#toast:empty{display:none}
+.gr{display:grid;grid-template-columns:minmax(110px,32%) 1fr;gap:8px;align-items:center;padding:3px 0;font-size:.82rem;cursor:pointer}.gt{position:relative;height:22px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--step))}.gt i{position:absolute;top:3px;bottom:3px;background:var(--em);border-radius:4px;min-width:4px}
+.thumb{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.gal [data-edit]{cursor:pointer}
+.donut{width:180px;height:180px;border-radius:50%;margin:0 auto 10px;-webkit-mask:radial-gradient(transparent 55%,#000 56%);mask:radial-gradient(transparent 55%,#000 56%)}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.cols{display:flex;gap:8px;align-items:flex-end;height:150px;overflow-x:auto}.cols div{flex:1 0 44px;text-align:center;font-size:.72rem}.cols i{display:block;background:var(--em);border-radius:4px 4px 0 0;margin-top:2px}
+body,button,input,select,textarea{text-transform:capitalize}input[name=link],input[name=note]{text-transform:none}
+</style></head><body>
+<nav id="nav"></nav><main id="main"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+const KEY='wedding-planner-v1',$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rm=n=>(n<0?'-':'')+'RM '+Math.abs(Math.round(n||0)).toLocaleString('en-MY'),num=v=>+v||0;
+const sum=(a,f)=>a.reduce((t,x)=>t+num(f(x)),0);
+const CATS=['Nikah & legal','Venue & catering','Pelamin & decor','Attire & beauty','Photo & media','Hantaran & rings','Invitations & gifts','Stay & travel','Program & crew','Contingency'];
+const WHO=['Groom','Bride','Both'],YN=['No','Yes'];
+// field: [key,label,type or options]
+const M={
+budget:['Budget',[['t','What is it?'],['est','Cost (RM)','number'],['pct','Who pays?','payer'],['cat','Category',CATS],['vendor','Vendor'],['note','Notes']]],
+payments:['Payments',[['t','For which item?','item'],['amt','Amount paid (RM)','number'],['who','Paid by',['Groom','Bride']],['date','Date','date'],['note','Notes']]],
+tasks:['Timeline',[['t','Task'],['who','Who',WHO],['due','Date (blank = automatic)','date'],['time','Time','time'],['note','Remarks']]],
+docs:['Documents',[['t','Document or step'],['who','Who',WHO],['due','Due date (blank = automatic)','date'],['note','Copies or remarks']]],
+guests:['Guests',[['t','Name or family'],['side','Side',['Groom','Bride']],['pax','Pax invited','number'],['rsvp','RSVP',['Pending','Attending','Not attending']],['phone','Phone','tel'],['note','Remarks']]],
+vendors:['Vendors',[['t','Vendor'],['cat','Category',CATS],['side','Side',WHO],['price','Price (RM)','number'],['link','Contact or link'],['sel','Selected',YN],['note','Package, pros and cons']]],
+hantaran:['Hantaran',[['t','Item'],['side','From',['Groom','Bride']],['cost','Cost (RM)','number'],['note','Shop or remarks']]],
+gallery:['Pictures',[['t','Caption']]],
+event:['Event day',[['t','Activity or family role'],['date','Date (blank = majlis date)','date'],['ev','Event',['Akad nikah','Sanding (bride side)','Sanding (groom side)','Family role']],['time','Start time','time'],['end','End time','time'],['pic','Person in charge'],['phone','Phone','tel']]]};
+const CHECK=['tasks','docs','hantaran'];
+let seq=0;const id=()=>Date.now().toString(36)+(seq++)+Math.random().toString(36).slice(2,6);
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},clock=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const FLOW={'Akad nikah':'07:30-09:30 Make-up and get ready|09:30-10:00 Groom party arrives|10:00-10:45 Khutbah and akad|10:45-11:15 Doa, signing and mas kahwin|11:15-12:00 Rings and photos|12:00-13:00 Makan beradab',
+'Sanding (bride side)':'11:00-12:30 Guests arrive and eat|12:30-13:00 Groom party and kompang|13:00-13:45 Bersanding|13:45-14:30 Makan beradab|14:30-16:00 Photos and farewell',
+'Sanding (groom side)':'11:00-12:30 Guests arrive and eat|12:30-13:00 Couple arrives|13:00-13:45 Bersanding and doa|13:45-14:30 Makan beradab|14:30-16:00 Photos and farewell'};
+FLOW['Sanding (sekali)']=FLOW['Sanding (bride side)'].replace('Groom party and kompang','Couple arrives with kompang');
+const joint=()=>D.set.majlis==='Sekali';
+const sandings=()=>joint()?[['Sanding (sekali)','ss']]:[['Sanding (bride side)','sb'],['Sanding (groom side)','sl']];
+function applyMajlis(){const o=M.event[1].find(f=>f[0]==='ev')[2];o.splice(0,o.length,'Akad nikah',...sandings().map(x=>x[0]),'Family role')}
+const SIDED=['Hall or canopy (groom side)','Hall or canopy (bride side)','Catering (groom side)','Catering (bride side)','Pelamin & decor (groom side)','Pelamin & decor (bride side)'];
+function addJoint(){D.budget.forEach(x=>{if(SIDED.includes(x.t)&&!x.m)x.m='Asing'});
+if(D.set.joint)return;D.set.joint=1;[['Hall or canopy (sekali)',1],['Catering (sekali)',1],['Pelamin & decor (sekali)',2]].forEach(([t,c])=>D.budget.push({id:id(),t,cat:CATS[c],pct:50,m:'Sekali'}))}
+const shown=(k,x)=>k==='budget'?!x.m||x.m===(joint()?'Sekali':'Asing')||plan(x)>0||paidFor(x)>0:k==='event'?M.event[1].find(f=>f[0]==='ev')[2].includes(x.ev):true;
+let gside='Bride';
+const flowRows=ev=>FLOW[ev].split('|').map(x=>({id:id(),ev,time:x.slice(0,5),end:x.slice(6,11),t:x.slice(12)}));
+function seed(){
+const d={set:{groom:'',bride:'',akad:'',sb:'',sl:'',capG:'',capB:'',openG:'',openB:'',start:new Date().toISOString().slice(0,7)},saved:{}};
+for(const k in M)d[k]=[];
+const B=[[0,'Mas kahwin:100|Upah tok kadi:100|Upah saksi (2):100|Kursus pra-perkahwinan (groom):100|Kursus pra-perkahwinan (bride):0|HIV test (groom):100|HIV test (bride):0'],[1,'Hall or canopy (groom side):100|Hall or canopy (bride side):0|Catering (groom side):100|Catering (bride side):0|PA system, chairs & fans:50'],[2,'Pelamin & decor (groom side):100|Pelamin & decor (bride side):0'],[3,'Baju nikah (groom):100|Baju nikah (bride):0|Baju sanding (groom):100|Baju sanding (bride):0|Make-up artist:0|Hijab stylist:0'],[4,'Photographer & videographer:50|Content creator (optional):50'],[5,'Rings:100|Wang hantaran:100|Barang hantaran (from groom):100|Barang hantaran (from bride):0'],[6,'Invitation cards:50|Door gifts:50'],[7,'Homestay or hotel:50|Bridal car & transport:100|Honeymoon (optional):100'],[8,'Emcee (optional):50|Pembaca doa:50|Kompang or DJ (optional):50'],[9,'Emergency fund (groom):100|Emergency fund (bride):0']];
+B.forEach(([c,s])=>s.split('|').forEach(x=>{const[t,p]=x.split(':');d.budget.push({id:id(),t,cat:CATS[c],pct:p})}));
+const add=(k,days,who,s)=>s.split('|').forEach(t=>d[k].push({id:id(),t,who,days}));
+add('tasks',420,'Both','Family discussion: date, budget, adat|Agree hantaran norm|Draft guest count');
+add('tasks',365,'Both','Book hall or canopy|Get catering quotes|Book pelamin|Book photographer');
+add('tasks',270,'Both','Book make-up artist|Choose theme colours|Book emcee and PA system');
+add('tasks',180,'Both','Order or rent outfits|Choose door gifts|Book homestay or hotel');
+add('tasks',90,'Both','Send invitations|Buy barang hantaran|Confirm menu');
+add('tasks',30,'Both','Collect RSVPs|Outfit fitting|Prepare event day roles');
+add('tasks',7,'Both','Prepare payment envelopes|Pack hantaran, rings and mas kahwin|Brief helpers');
+add('docs',180,'Both','Kursus pra-perkahwinan certificate');
+add('docs',90,'Both','HIV screening at a government clinic|Fill in the nikah application|Confirm akad date and venue');
+add('docs',60,'Groom','Application form (2 copies)|IC, own and partner|HIV result (originals)|Course certificate|Passport photos');
+add('docs',60,'Bride','Application form (2 copies)|IC, own and partner|HIV result (originals)|Course certificate|Passport photos|Wali IC|Surat wakalah wali (if needed)');
+add('docs',45,'Both','Submit forms to Pejabat Agama|Book jurunikah|Confirm wali and 2 witnesses');
+[['Groom',7],['Bride',9]].forEach(([side,n])=>{for(let i=1;i<=n;i++)d.hantaran.push({id:id(),t:'Dulang '+i,side})});
+Object.keys(FLOW).forEach(ev=>d.event.push(...flowRows(ev)));
+return d}
+let D,canSave=true;
+try{const s=localStorage.getItem(KEY);D=s?JSON.parse(s):seed()}catch(e){D=seed();canSave=false}
+const save=()=>{if(canSave)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Could not save. Download a backup from Setup.')}window.onSave?.()};
+for(const k in M)D[k]??=[];
+let FILES={},DB;
+const store=()=>DB.transaction('f','readwrite').objectStore('f');
+const putFile=(k,v)=>{FILES[k]=v;window.onFile?.(k,v);try{store().put(v,k).onerror=()=>toast('Could not keep that file.')}catch(e){toast('This browser cannot keep files. They will be lost on reload.')}};
+const delFile=k=>{delete FILES[k];window.onFile?.(k,null);try{store().delete(k)}catch(e){}};
+const okFile=v=>typeof v==='string'&&/^data:(image\/(jpeg|png|webp|gif)|application\/pdf);base64,[A-Za-z0-9+\/=]+$/.test(v);
+const read=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+async function prepare(f){
+if(f.type==='application/pdf'){if(f.size>7e5)throw 0;return read(f)}
+const img=new Image();img.src=await read(f);await img.decode();
+const r=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*r;c.height=img.height*r;
+const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+const evid=(x,edit)=>(x.files||[]).filter(k=>okFile(FILES[k])).map((k,i)=>`<figure><a href="${FILES[k]}" download="evidence-${i+1}.${isImg(k)?'jpg':'pdf'}">${isImg(k)?`<img src="${FILES[k]}" alt="Evidence ${i+1}">`:'PDF '+(i+1)}</a>${edit?`<button type="button" class="btn ghost" data-rm="${x.id}:${k}">Remove</button>`:''}</figure>`).join('');
+const migrate=()=>D.budget.forEach(x=>{if(x.act!=null&&x.act!=='')x.est=x.act;delete x.act})||D.payments.forEach(x=>{if(x.file){x.files=[...(x.files||[]),x.file];delete x.file}});
+async function attach(x,list){for(const f of list){try{const data=await prepare(f),n=id();putFile(n,data);(x.files??=[]).push(n);save()}catch(e){toast('Could not add '+f.name+'. Use a JPG, PNG or a PDF under 700 KB.')}}draw()}
+const toast=m=>{$('#toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',4000)};
+const armed=b=>{if(b.dataset.sure)return true;const old=b.textContent;b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.sure;b.textContent=old},3500);return false};
+const ACC={Emerald:['#0f5c4d','#0f4a3f','#f2f6f4'],Navy:['#2a4f86','#1f3a5f','#f1f4f9'],Rose:['#a54e62','#843a4d','#fbf3f4'],Purple:['#6b4a8f','#513670','#f6f3fa']};
+function theme(){const s=D.set,h=document.documentElement,dark=s.mode==='Dark'||(s.mode!=='White'&&matchMedia('(prefers-color-scheme:dark)').matches),c=ACC[s.accent]||ACC.Emerald;
+h.dataset.mode=dark?'dark':'light';h.style.setProperty('--em',c[0]);h.style.setProperty('--hero',c[1]);
+if(!dark&&s.bg==='Tinted')h.style.setProperty('--bg',c[2]);else if(!dark)h.style.setProperty('--bg','#ffffff');else h.style.removeProperty('--bg')}
+const removeEntry=(k,i)=>{const x=D[k].find(v=>v.id===i);if(!x)return;D[k]=D[k].filter(v=>v!==x);if(x.file)delFile(x.file);(x.files||[]).forEach(delFile);save();$('#dlg').close();draw();toast('Deleted')};
+const isImg=k=>(FILES[k]||'').startsWith('data:image');
+const COL=['#0f5c4d','#c79a3b','#b3372f','#3d7ea6','#8a5a9e','#d97b9c','#6b8f3a','#e08a2e','#56706a','#9aa5a2'];
+function charts(){
+const v=CATS.map(c=>sum(D.budget.filter(x=>x.cat===c),plan)),t=sum(v,x=>x);let at=0;
+const stops=v.map((n,i)=>{const a=at;at+=t?n/t*100:0;return`${COL[i]} ${a}% ${at}%`}).join(',');
+const cols=(a)=>{const max=Math.max(1,...a.map(x=>x[1]));return`<div class="cols">${a.map(([l,n])=>`<div>${rm(n)}<i style="height:${Math.max(0,n)/max*100}px"></i>${l}</div>`).join('')}</div>`};
+const months={};D.payments.forEach(p=>{const k=(p.date||'').slice(0,7);if(k)months[k]=(months[k]||0)+num(p.amt)});
+const m=Object.keys(months).sort().slice(-12).map(k=>[new Date(k+'-01T00:00').toLocaleDateString('en-MY',{month:'short',year:'2-digit'}),months[k]]);
+return`<h2>Where the budget goes</h2><div class="box">${t?`<div class="donut" style="background:conic-gradient(${stops})"></div>${CATS.map((c,i)=>v[i]?`<div><span class="key" style="background:${COL[i]}"></span>${c}: ${rm(v[i])} (${Math.round(v[i]/t*100)}%)</div>`:'').join('')}`:'Add amounts in Budget to see this chart.'}</div>
+<h2>Planned and paid</h2><div class="box">${cols(['Groom','Bride'].flatMap(w=>[[w+' planned',sum(D.budget,x=>share(x,w))],[w+' paid',sum(D.payments.filter(p=>p.who===w),p=>p.amt)]]))}</div>
+<h2>Payments by month</h2><div class="box">${m.length?cols(m):'Log a payment with a date to see this chart.'}</div>`}
+function gantt(){
+const days=[['Akad nikah',D.set.akad],...sandings().map(([e,k])=>[e,D.set[k]])].sort((a,b)=>(a[1]||'9').localeCompare(b[1]||'9'));
+const groups=days.flatMap(([ev,date])=>{const l=D.event.filter(x=>x.ev===ev&&x.time),ds=[...new Set(l.map(x=>x.date||date||''))].sort();return ds.length?ds.map(d=>[ev,d,l.filter(x=>(x.date||date||'')===d)]):[[ev,date,[]]]});
+return`<h2>Flow of the big days</h2>`+groups.map(([ev,date,list])=>{
+const a=list.sort((x,y)=>x.time.localeCompare(y.time));
+const title=`<b>${ev}</b><small>${date?nice(date):'Date not set'}</small>`;
+if(!a.length)return`<div class="box">${title}<div class="tools"><button class="btn ghost" data-flow="${ev}">Add suggested flow</button></div></div><br>`;
+const r=a.map((x,i)=>{const from=mins(x.time);let to=x.end?mins(x.end):a[i+1]?mins(a[i+1].time):from+60;if(to<=from)to=from+30;return{x,from,to}});
+const lo=Math.floor(Math.min(...r.map(v=>v.from))/60)*60,hi=Math.ceil(Math.max(...r.map(v=>v.to))/60)*60,span=hi-lo;
+return`<div class="box">${title}<small>${clock(lo)} to ${clock(hi)}, one line per hour</small>${r.map(v=>`<div class="gr" data-edit="event:${v.x.id}" tabindex="0" role="button"><span>${esc(v.x.t)}<br><small>${clock(v.from)} - ${clock(v.to)}</small></span><div class="gt" style="--step:${6000/span}%"><i style="left:${(v.from-lo)/span*100}%;width:${(v.to-v.from)/span*100}%"></i></div></div>`).join('')}</div><br>`}).join('')}
+function front(){
+const s=D.set,days=s.akad?Math.max(0,Math.ceil((new Date(s.akad+'T00:00')-new Date())/864e5)):null;
+return`${isImg('cover')?`<img class="cover" src="${FILES.cover}" alt="Couple">`:''}<div class="hero"><h1>${esc([s.groom,s.bride].filter(Boolean).join(' & ')||'Our wedding')}</h1><div class="big">${days??'?'}</div>${days==null?'<button class="btn" data-go="setup">Set your akad date</button>':'days to the akad, '+nice(s.akad)}</div><div class="songket"></div>`}
+const gallery=()=>`<h1>Pictures</h1><div class="tools"><button class="btn" data-edit="gallery:">Add</button></div><div class="grid gal">${D.gallery.map(x=>`<div tabindex="0" role="button" data-edit="gallery:${x.id}">${isImg(x.file)?`<img src="${FILES[x.file]}" alt="">`:''}<small>${esc(x.t)}</small><br><button class="del" data-del="gallery:${x.id}">Delete</button></div>`).join('')||'<p>Add outfit, pelamin or venue ideas here.</p>'}</div>`;
+const plan=x=>num(x.act!==''&&x.act!=null?x.act:x.est),share=(x,w)=>plan(x)*(w==='Groom'?num(x.pct):100-num(x.pct))/100;
+const paidFor=x=>sum(D.payments.filter(p=>p.t===x.id),p=>p.amt);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function due(x){if(x.due)return x.due;if(!D.set.akad||x.days==null)return'';const d=new Date(D.set.akad+'T00:00');d.setDate(d.getDate()-x.days);return iso(d)}
+const nice=s=>s?new Date(s+'T00:00').toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'}):'';
+const late=x=>!x.done&&due(x)&&due(x)<iso(new Date());
+const bar=p=>`<div class="bar"><i style="width:${Math.min(100,p||0)}%"></i></div>`;
+const box=(l,v,extra='')=>`<div class="box"><small>${l}</small><b>${v}</b>${extra}</div>`;
+let tab='front',q='',filter='';
+function row(k,x){
+let info='';
+if(k==='budget')info=`${x.cat} | ${rm(plan(x))} | paid ${rm(paidFor(x))}`;
+if(k==='payments')info=`${nice(x.date)} | ${x.who||''} | ${rm(x.amt)}`;
+if(k==='tasks'||k==='docs')info=`<span class="${late(x)?'bad':''}">${x.who||''} ${nice(due(x))} ${x.time||''}${late(x)?' (overdue)':''}</span>`;
+if(k==='guests')info=`${x.side||''} | ${num(x.pax)} pax | ${x.rsvp||'Pending'}`;
+if(k==='vendors')info=`${x.cat||''} | ${rm(x.price)}${x.sel==='Yes'?' | Selected':''}`;
+if(k==='hantaran')info=`From ${x.side||''} | ${rm(x.cost)}`;
+if(k==='event')info=`${x.ev||''} ${nice(x.date)} ${x.time||''}${x.end?' - '+x.end:''} ${esc(x.pic)}`;
+const name=k==='payments'?(D.budget.find(b=>b.id===x.t)||{}).t||'Removed item':x.t;
+if(k==='payments')return`<div style="border-bottom:1px solid var(--line)"><div class="row" style="border:0"><div tabindex="0" role="button" data-edit="payments:${x.id}">${esc(name)}<br><small>${info}</small></div><button class="del" data-del="payments:${x.id}">Delete</button></div><div class="ev">${evid(x)}<label class="btn ghost">Add receipt or picture<input type="file" data-att="${x.id}" accept="image/*,application/pdf" multiple hidden></label>${(x.files||[]).length?'':'<small class="bad">No evidence yet</small>'}</div></div>`;
+return`<div class="row ${x.done?'done':''}">${CHECK.includes(k)?`<input type="checkbox" aria-label="Done: ${esc(name)}" data-check="${k}:${x.id}" ${x.done?'checked':''}>`:''}<div tabindex="0" role="button" data-edit="${k}:${x.id}">${esc(name)}<br><small>${info}</small></div>${isImg(x.file)?`<img class="thumb" src="${FILES[x.file]}" alt="">`:''}<button class="del" data-del="${k}:${x.id}">Delete</button></div>`}
+function home(){
+const s=D.set,cap=num(s.capG)+num(s.capB),planned=sum(D.budget,plan),paid=sum(D.payments,p=>p.amt);
+const days=s.akad?Math.max(0,Math.ceil((new Date(s.akad+'T00:00')-new Date())/864e5)):null;
+const prog=(l,a)=>{const n=a.filter(x=>x.done).length;return box(l,`${n} of ${a.length}`,bar(n/a.length*100))};
+return`<div class="grid">${box('Budget cap',rm(cap))}${box('Planned',rm(planned),cap&&planned>cap?'<small class="bad">Over the cap</small>':bar(planned/cap*100))}${box('Paid',rm(paid),bar(paid/planned*100))}${box('Still to pay',rm(planned-paid))}</div>
+<h2>Each side</h2><div class="grid">${['Groom','Bride'].map(w=>{const c=num(w==='Groom'?s.capG:s.capB),p=sum(D.budget,x=>share(x,w));return box(w,rm(p)+' planned',bar(p/c*100)+`<small class="${c&&p>c?'bad':''}">Cap ${rm(c)}, paid ${rm(sum(D.payments.filter(x=>x.who===w),x=>x.amt))}</small>`)}).join('')}</div>
+<h2>Progress</h2><div class="grid">${prog('Timeline',D.tasks)}${prog('Documents',D.docs)}${box('Guest pax',sum(D.guests,g=>g.pax),`<small>Bride ${sum(D.guests.filter(g=>g.side==='Bride'),g=>g.pax)}, groom ${sum(D.guests.filter(g=>g.side!=='Bride'),g=>g.pax)}, ${sum(D.guests.filter(g=>g.rsvp==='Attending'),g=>g.pax)} confirmed</small>`)}</div>
+${nextUp()}${charts()}`}
+function savings(){
+const s=D.set,[y,m]=(s.start||iso(new Date()).slice(0,7)).split('-').map(Number);
+const a=s.akad?new Date(s.akad+'T00:00'):null,n=a?Math.max(1,(a.getFullYear()-y)*12+a.getMonth()+2-m):0;
+const bal={G:num(s.openG),B:num(s.openB)};let h='<h1>Savings</h1><p><small>Enter what you save each month. Payments are deducted and the balance carries forward.</small></p>';
+for(let i=0;i<Math.max(24,n);i++){const d=new Date(y,m-1+i,1),k=iso(d).slice(0,7);
+h+=`<h2>${d.toLocaleDateString('en-MY',{month:'long',year:'numeric'})}</h2><div class="grid">`+['G','B'].map(w=>{const who=w==='G'?'Groom':'Bride',v=(D.saved[k]||{})[w]??'';bal[w]+=num(v)-sum(D.payments.filter(p=>p.who===who&&(p.date||'').startsWith(k)),p=>p.amt);
+const t=i<n?Math.max(0,num(s['cap'+w])-num(s['open'+w]))/n:0;
+return`<label class="box">${who} saved (target ${rm(t)})<input type="number" inputmode="decimal" data-save="${k}:${w}" value="${esc(v)}"><small class="${bal[w]<0?'bad':''}">Balance ${rm(bal[w])}</small></label>`}).join('')+'</div>'}
+return h}
+function setup(){
+const F=[['groom','Groom name'],['bride','Bride name'],['akad','Akad date','date'],...(joint()?[['ss','Sanding date (sekali)','date']]:[['sb','Sanding date (bride side)','date'],['sl','Sanding date (groom side)','date']]),['capG','Groom budget cap (RM)','number'],['capB','Bride budget cap (RM)','number'],['openG','Groom savings at start (RM)','number'],['openB','Bride savings at start (RM)','number'],['start','Savings start month','month']];
+return`<h1>Setup</h1><label>Majlis sanding<select data-set="majlis"><option value="Asing">Asing: each family holds its own</option><option value="Sekali" ${joint()?'selected':''}>Sekali: one joint majlis</option></select></label>${F.map(([k,l,t='text'])=>`<label>${l}<input type="${t}" data-set="${k}" value="${esc(D.set[k])}"></label>`).join('')}<h2>Cover photo</h2><div class="tools"><label class="btn ghost">${isImg('cover')?'Change':'Add'} cover photo<input type="file" id="cover" accept="image/*" hidden></label></div><h2>Appearance</h2>${[['mode','Colour mode',['Auto','White','Dark']],['accent','Theme colour',Object.keys(ACC)],['bg','Background (white mode)',['White','Tinted']]].map(([k,l,o])=>`<label>${l}<select data-set="${k}">${o.map(v=>`<option ${D.set[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}<h2>Share with your partner</h2>${window.syncPanel?.()||''}<h2>Backup and move devices</h2><p><small>Your data stays in this browser only. To move it between phone and laptop, download a backup and load it on the other device.</small></p><div class="tools"><button class="btn" id="exp">Download backup</button><label class="btn ghost">Load backup<input type="file" id="imp" accept=".json" hidden></label></div>`}
+function list(k){
+const opts=k==='budget'||k==='vendors'?CATS:k==='event'?M.event[1].find(f=>f[0]==='ev')[2]:WHO;
+return`<h1>${M[k][0]}</h1>${k==='guests'?guestTabs():''}${k==='vendors'?`<div class="tools">${['Bride','Groom','Both'].map(w=>`<button class="btn ${w===vside?'':'ghost'}" data-vs="${w}">${w==='Both'?'Shared':w+' side'} (${D.vendors.filter(v=>(v.side||'Groom')===w).length})</button>`).join('')}</div>`:''}${k==='tasks'?taskChart():''}<div class="tools"><button class="btn" data-edit="${k}:">Add</button><input id="q" placeholder="Search" value="${esc(q)}">${k!=='payments'&&k!=='guests'?`<select id="f"><option value="">All</option>${opts.map(o=>`<option ${o===filter?'selected':''}>${o}</option>`).join('')}</select>`:''}</div>${k==='event'?gantt()+'<h2>All activities and roles</h2>':''}<div id="list">${items(k)}</div>`}
+function guestTabs(){const pax=w=>sum(D.guests.filter(g=>g.side===w),g=>g.pax);
+return`<div class="tools">${['Bride','Groom'].map(w=>`<button class="btn ${w===gside?'':'ghost'}" data-gs="${w}">${w} side: ${pax(w)} pax</button>`).join('')}</div><p><small>${joint()?'Majlis sekali: '+sum(D.guests,g=>g.pax)+' pax altogether for the caterer.':'Majlis asing: cater for each side separately.'}</small></p>`}
+let vside='Bride';
+const monthName=k=>k?new Date(k+'-01T00:00').toLocaleDateString('en-MY',{month:'long',year:'numeric'}):'No date yet';
+function taskChart(){const g={};D.tasks.forEach(x=>{(g[due(x).slice(0,7)]??=[]).push(x)});const max=Math.max(1,...Object.values(g).map(a=>a.length));
+return`<h2>Planning at a glance</h2><div class="box">${Object.keys(g).sort().map(k=>{const n=g[k].length,d=g[k].filter(x=>x.done).length,o=g[k].filter(late).length;return`<div class="gr" style="cursor:default"><span>${monthName(k)}<br><small class="${o?'bad':''}">${d} of ${n} done${o?', '+o+' overdue':''}</small></span><div class="bar" style="height:16px;width:${n/max*100}%"><i style="width:${d/n*100}%"></i></div></div>`}).join('')}<small>Longer bar means more tasks. Gold shows what is done.</small></div><h2>All tasks</h2>`}
+function budgetCard(x){const c=plan(x),p=paidFor(x),left=c-p,who=num(x.pct)===100?'Groom pays':num(x.pct)===0?'Bride pays':num(x.pct)===50?'Shared half':'Groom '+num(x.pct)+'%';
+return`<div class="box" style="margin-bottom:8px"><div class="row" style="border:0;padding:0"><div tabindex="0" role="button" data-edit="budget:${x.id}">${esc(x.t)}<br><small>${who}</small></div><b style="margin:0">${c?rm(c):'No cost yet'}</b></div>${c?bar(p/c*100)+`<small class="${left<0?'bad':''}">Paid ${rm(p)}. ${left>0?'Balance '+rm(left):left<0?'Over by '+rm(-left):'Fully paid'}</small>`:''}<div class="tools" style="margin:8px 0 0">${c?`<button class="btn" data-pay="${x.id}">Pay</button>`:''}<button class="btn ghost" data-edit="budget:${x.id}">${c?'Edit':'Set cost'}</button><button class="del" data-del="budget:${x.id}">Delete</button></div></div>`}
+function budgetList(a){const t=sum(D.budget,plan),p=sum(D.budget,paidFor);
+return`<div class="grid">${box('Total cost',rm(t))}${box('Paid',rm(p))}${box('Balance',rm(t-p))}</div>`+CATS.map(c=>{const l=a.filter(x=>x.cat===c);return l.length?`<h2>${c}</h2>`+l.map(budgetCard).join(''):''}).join('')}
+function nextUp(){const open=k=>D[k].filter(x=>!x.done).sort((a,b)=>(due(a)||'9').localeCompare(due(b)||'9'));
+const sec=(title,h,go,label)=>`<div class="box" style="margin-bottom:10px"><h2 style="margin-top:0">${title}</h2>${h||'<small>Nothing waiting.</small>'}<div class="tools"><button class="btn ghost" data-go="${go}">${label}</button></div></div>`;
+const owe=D.budget.filter(x=>plan(x)>paidFor(x)).sort((a,b)=>(plan(b)-paidFor(b))-(plan(a)-paidFor(a))).slice(0,4);
+return sec('Next tasks',open('tasks').slice(0,4).map(x=>row('tasks',x)).join(''),'tasks','See timeline')+sec('Next documents',open('docs').slice(0,4).map(x=>row('docs',x)).join(''),'docs','See documents')+sec('Payments to make',owe.map(x=>`<div class="row"><div data-edit="budget:${x.id}">${esc(x.t)}<br><small>Balance ${rm(plan(x)-paidFor(x))}</small></div><button class="btn" data-pay="${x.id}">Pay</button></div>`).join(''),'budget','See budget')}
+function items(k){
+let a=D[k].filter(x=>shown(k,x)&&(k!=='guests'||(x.side||'Groom')===gside)&&(k!=='vendors'||(x.side||'Groom')===vside)&&(!filter||[x.cat,x.side,x.who,x.ev].includes(filter))&&JSON.stringify([x,k==='payments'&&(D.budget.find(b=>b.id===x.t)||{}).t]).toLowerCase().includes(q.toLowerCase()));
+if(k==='tasks'||k==='docs')a.sort((x,y)=>(due(x)||'9').localeCompare(due(y)||'9'));
+if(k==='event')a.sort((x,y)=>(x.ev+x.time).localeCompare(y.ev+y.time));
+if(k==='budget')return budgetList(a);
+return a.map(x=>row(k,x)).join('')||'<p>Nothing here yet. Tap Add to create one.</p>'}
+function draw(){
+$('#nav').innerHTML=[['front','Home'],...Object.entries(M).filter(([k])=>k!=='gallery').map(([k,v])=>[k,v[0]]),['savings','Savings'],['setup','Setup']].map(([k,l])=>`<button data-go="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
+$('#main').innerHTML=tab==='front'?front()+home():tab==='gallery'?gallery():tab==='home'?home():tab==='savings'?savings():tab==='setup'?setup():list(tab)}
+function edit(k,i,pre={}){
+const x=D[k].find(v=>v.id===i)||pre,d=$('#dlg');
+d.innerHTML=`<form method="dialog"><h2>${i?'Edit':'Add to '+M[k][0].toLowerCase()}</h2>${M[k][1].map(([f,l,t='text'])=>{
+const v=x[f]??(f==='pct'?50:k==='guests'&&f==='side'?gside:k==='vendors'&&f==='side'?vside:'');
+if(t==='item'||t==='payer'||Array.isArray(t)){const o=t==='item'?D.budget.filter(b=>shown('budget',b)||b.id===v).map(b=>[b.id,b.t]):t==='payer'?[['100','Groom'],['0','Bride'],['50','Share half'],...([100,0,50].includes(num(v))?[]:[[v,'Groom '+v+'%']])]:t.map(a=>[a,a]);return`<label>${l}<select name="${f}">${o.map(([a,b])=>`<option value="${esc(a)}" ${a===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`}
+return`<label>${l}<input name="${f}" type="${t}" step="any" value="${esc(v)}" ${f==='t'?'required':''}></label>`}).join('')}<label>${k==='payments'?'Receipts or pictures (you can choose several)':'Picture'}<input type="file" name="upload" accept="image/*${k==='payments'?',application/pdf" multiple':'"'}></label><div class="ev">${evid(x,true)}</div>${x.file&&okFile(FILES[x.file])?`${isImg(x.file)?`<img class="cover" src="${FILES[x.file]}" alt="">`:''}<p><a href="${FILES[x.file]}" download="attachment.${isImg(x.file)?'jpg':'pdf'}">Download attached file</a></p>`:''}<div class="tools"><button class="btn">Save</button><button type="button" class="btn ghost" id="cancel">Cancel</button>${i?'<button type="button" class="btn ghost bad" id="del">Delete</button>':''}</div></form>`;
+d.querySelector('form').onsubmit=async e=>{const fd=new FormData(e.target),all=fd.getAll('upload').filter(f=>f.size),v=Object.fromEntries(fd),f=v.upload;delete v.upload;
+const r=i?x:{id:id()};Object.assign(r,v);if(!i)D[k].push(r);save();
+if(k==='payments')return attach(r,all);
+if(f&&f.size){try{const data=await prepare(f),n=id();if(r.file)delFile(r.file);putFile(n,data);r.file=n;save()}catch(err){toast('Could not add that file. Use a JPG, PNG or a PDF under 700 KB.')}}draw()};
+$('#cancel').onclick=()=>d.close();
+if(i)$('#del').onclick=e=>{if(armed(e.target))removeEntry(k,i)};
+d.showModal()}
+document.addEventListener('click',e=>{
+const g=e.target.closest('[data-go]'),ed=e.target.closest('[data-edit]');
+const gs=e.target.closest('[data-gs]');
+if(gs){gside=gs.dataset.gs;draw()}
+const vs=e.target.closest('[data-vs]');
+if(vs){vside=vs.dataset.vs;draw()}
+const py=e.target.closest('[data-pay]');
+if(py){const b=D.budget.find(x=>x.id===py.dataset.pay);edit('payments','',{t:b.id,amt:Math.max(0,plan(b)-paidFor(b)),who:num(b.pct)===0?'Bride':'Groom',date:iso(new Date())})}
+const fl=e.target.closest('[data-flow]');
+if(fl){D.event.push(...flowRows(fl.dataset.flow));save();draw()}
+const db=e.target.closest('[data-del]');
+if(db){e.stopPropagation();if(armed(db))removeEntry(...db.dataset.del.split(':'));return}
+const del=e.target.closest('[data-rm]');
+if(del){const[i,key]=del.dataset.rm.split(':'),x=D.payments.find(p=>p.id===i);if(armed(del)){x.files=x.files.filter(f=>f!==key);delFile(key);save();del.closest('figure').remove();draw()}}
+if(g){tab=g.dataset.go;q=filter='';draw();scrollTo(0,0)}
+if(ed)edit(...ed.dataset.edit.split(':'));
+if(e.target.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...D,files:FILES})],{type:'application/json'}));a.download='wedding-backup-'+iso(new Date())+'.json';a.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.edit)edit(...e.target.dataset.edit.split(':'))});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=items(tab)}});
+document.addEventListener('change',e=>{
+const t=e.target,d=t.dataset;
+if(t.id==='f'){filter=t.value;draw()}
+if(d.check){const[k,i]=d.check.split(':');D[k].find(x=>x.id===i).done=t.checked;save();draw()}
+if(d.set){D.set[d.set]=t.value;save();theme();if(d.set==='majlis'){applyMajlis();draw()}}
+if(d.save){const[k,w]=d.save.split(':');(D.saved[k]??={})[w]=t.value;save();const y=scrollY;draw();scrollTo(0,y)}
+if(d.att)attach(D.payments.find(x=>x.id===d.att),[...t.files]);
+if(t.id==='cover'&&t.files[0])prepare(t.files[0]).then(v=>{putFile('cover',v);draw()}).catch(()=>toast('Could not add that picture.'));
+if(t.id==='imp'&&t.files[0])t.files[0].text().then(s=>{const n=JSON.parse(s);if(!n.set||!n.saved||!Object.keys(M).every(k=>k==='gallery'||Array.isArray(n[k])))throw 0;if(confirm('Replace the data on this device with the backup?')){const files=n.files||{};delete n.files;n.gallery??=[];Object.keys(FILES).forEach(delFile);for(const k in files)if(okFile(files[k]))putFile(k,files[k]);D=n;migrate();addJoint();applyMajlis();theme();canSave=true;save();draw();toast('Backup loaded')}}).catch(()=>toast('That file is not a planner backup.'))});
+migrate();
+addJoint();applyMajlis();
+theme();
+draw();
+try{const o=indexedDB.open('wedding-planner-files',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');
+o.onsuccess=()=>{DB=o.result;store().openCursor().onsuccess=e=>{const c=e.target.result;if(c){if(okFile(c.value))FILES[c.key]=c.value;c.continue()}else draw()}}}catch(e){}
+</script><script src="config.js"></script><script type="module" src="sync.js"></script></body></html>
