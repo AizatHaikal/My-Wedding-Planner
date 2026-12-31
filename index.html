@@ -18,8 +18,8 @@ button,input,select{font:inherit;cursor:pointer}
 input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .btn{background:var(--em);color:#fff;border:0;border-radius:8px;padding:10px 16px}.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 .hero{background:var(--hero,#0f4a3f);color:#fff;border-radius:16px 16px 0 0;padding:28px 20px;text-align:center}
-.hero .big{font-size:clamp(3.5rem,18vw,6rem);line-height:1;color:#f0cf7e}
-.songket{height:18px;margin-bottom:16px;background:conic-gradient(from 150deg at 50% 0,#c79a3b 60deg,var(--hero,#0f4a3f) 0) 0 0/18px 18px;transform:scaleY(-1);border-radius:6px 6px 0 0}
+.hero .big{font-size:clamp(3.5rem,18vw,6rem);line-height:1;color:var(--big,#f0cf7e)}
+.songket{height:18px;margin-bottom:16px;background:conic-gradient(from 150deg at 50% 0,#c5ccd8 60deg,var(--hero,#0f4a3f) 0) 0 0/18px 18px;transform:scaleY(-1);border-radius:6px 6px 0 0}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.box b{display:block;font-size:1.3rem}
 small{color:var(--mute)}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--gold)}
@@ -54,6 +54,12 @@ summary{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-
 .cost .btn,.cost .del{display:block;width:100%;min-height:40px;margin:4px 0 0;padding:4px;font-size:.8rem}
 .item{flex-wrap:wrap}.item>.side{flex:1 0 100%}.side span{flex-wrap:wrap}.side span button{flex:1;min-height:40px}}
 .cost .del,.side .del,.cost .btn,.side .btn{-webkit-appearance:none;appearance:none;touch-action:manipulation}
+:root[data-mode=navy]{--bg:#0a1638;--card:#122455;--ink:#f1f4f9;--mute:#c0c8d6;--line:#59688f;--bad:#ff9d94;color-scheme:dark}
+[data-mode=navy] .btn:not(.ghost){background:var(--gold);color:#0a1638;font-weight:600}
+[data-mode=navy] h1,[data-mode=navy] h2,[data-mode=navy] summary{color:#e3c477}
+[data-mode=navy] .box,[data-mode=navy] .item{border-color:#aab4c6}
+[data-mode=navy] .hero{border:1px solid #c5ccd8}[data-mode=navy] .hero h1{color:#e6eaf1}
+[data-mode=navy] th{color:#c5ccd8;border-bottom-color:#c5ccd8}[data-mode=navy] nav{border-color:#c5ccd8}
 </style></head><body>
 <nav id="nav"></nav><main id="main"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script>
@@ -131,8 +137,10 @@ const migrate=()=>D.budget.forEach(x=>{if(x.act!=null&&x.act!=='')x.est=x.act;de
 async function attach(x,list){for(const f of list){try{const data=await prepare(f),n=id();putFile(n,data);(x.files??=[]).push(n);save()}catch(e){toast('Could not add '+f.name+'. Use a JPG, PNG or a PDF under 700 KB.')}}draw()}
 const toast=m=>{$('#toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',4000)};
 const armed=(b,msg='Tap again to delete')=>{if(b.dataset.sure)return true;const old=b.textContent;b.dataset.sure=1;b.textContent=msg;setTimeout(()=>{delete b.dataset.sure;b.textContent=old},3500);return false};
-const ACC={Emerald:['#0f5c4d','#0f4a3f','#f2f6f4'],Navy:['#2a4f86','#1f3a5f','#f1f4f9'],Rose:['#a54e62','#843a4d','#fbf3f4'],Purple:['#6b4a8f','#513670','#f6f3fa']};
-function theme(){const s=D.set,h=document.documentElement,dark=s.mode==='Dark'||(s.mode!=='White'&&matchMedia('(prefers-color-scheme:dark)').matches),c=ACC[s.accent]||ACC.Emerald;
+const ACC={Emerald:['#0f5c4d','#0f4a3f','#f2f6f4'],Blue:['#1565c0','#0d4f9e','#eef5fd','#4a9be8','#cfe6ff'],Silver:['#5b6673','#4a5461','#f3f4f6','#a8b0ba','#eef1f5'],Gold:['#85641a','#6f5213','#fbf7ec','#c79a3b','#f9e3a0'],'Navy Blue':['#14275c','#0b1a45','#f0f2f9'],Rose:['#a54e62','#843a4d','#fbf3f4'],Purple:['#6b4a8f','#513670','#f6f3fa']};
+function theme(){const s=D.set,h=document.documentElement,dark=s.mode==='Dark'||(s.mode!=='White'&&matchMedia('(prefers-color-scheme:dark)').matches),navy=!s.mode||s.mode==='Navy Silver Gold',c=ACC[s.accent==='Navy'?(s.accent='Navy Blue'):s.accent]||ACC.Emerald;
+c[3]?h.style.setProperty('--gold',c[3]):h.style.removeProperty('--gold');h.style.setProperty('--big',c[4]||'#f0cf7e');
+if(navy){h.dataset.mode='navy';[['--em','#d4af5a'],['--gold','#d4af5a'],['--hero','#13275c'],['--big','#f0d486']].forEach(([k,v])=>h.style.setProperty(k,v));h.style.removeProperty('--bg');return}
 h.dataset.mode=dark?'dark':'light';h.style.setProperty('--em',c[0]);h.style.setProperty('--hero',c[1]);
 if(!dark&&s.bg==='Tinted')h.style.setProperty('--bg',c[2]);else if(!dark)h.style.setProperty('--bg','#ffffff');else h.style.removeProperty('--bg')}
 const removeEntry=(k,i)=>{const x=D[k].find(v=>v.id===i);if(!x)return;D[k]=D[k].filter(v=>v!==x);if(x.file)delFile(x.file);(x.files||[]).forEach(delFile);save();$('#dlg').close();draw();toast('Deleted')};
@@ -217,7 +225,7 @@ return`<label class="box">${who} saved (target ${rm(t)})<input type="number" inp
 return h}
 function setup(){
 const F=[['groom','Groom name'],['bride','Bride name'],['akad','Akad date','date'],...(joint()?[['ss','Sanding date (sekali)','date']]:[['sb','Sanding date (bride side)','date'],['sl','Sanding date (groom side)','date']]),['capG','Groom budget cap (RM)','number'],['capB','Bride budget cap (RM)','number'],['openG','Groom savings at start (RM)','number'],['openB','Bride savings at start (RM)','number'],['start','Savings start month','month']];
-return`<h1>Setup</h1><label>Majlis sanding<select data-set="majlis"><option value="Asing">Asing: each family holds its own</option><option value="Sekali" ${joint()?'selected':''}>Sekali: one joint majlis</option></select></label>${F.map(([k,l,t='text'])=>`<label>${l}<input type="${t}" data-set="${k}" value="${esc(D.set[k])}"></label>`).join('')}<h2>Cover photo</h2><div class="tools"><label class="btn ghost">${isImg('cover')?'Change':'Add'} cover photo<input type="file" id="cover" accept="image/*" hidden></label></div><h2>Appearance</h2>${[['mode','Colour mode',['Auto','White','Dark']],['accent','Theme colour',Object.keys(ACC)],['bg','Background (white mode)',['White','Tinted']]].map(([k,l,o])=>`<label>${l}<select data-set="${k}">${o.map(v=>`<option ${D.set[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}<h2>Share with your partner</h2>${window.syncPanel?.()||''}<h2>Backup and move devices</h2><p><small>Your data stays in this browser only. To move it between phone and laptop, download a backup and load it on the other device.</small></p><div class="tools"><button class="btn" id="exp">Download backup</button><label class="btn ghost">Load backup<input type="file" id="imp" accept=".json" hidden></label></div>`}
+return`<h1>Setup</h1><label>Majlis sanding<select data-set="majlis"><option value="Asing">Asing: each family holds its own</option><option value="Sekali" ${joint()?'selected':''}>Sekali: one joint majlis</option></select></label>${F.map(([k,l,t='text'])=>`<label>${l}<input type="${t}" data-set="${k}" value="${esc(D.set[k])}"></label>`).join('')}<h2>Cover photo</h2><div class="tools"><label class="btn ghost">${isImg('cover')?'Change':'Add'} cover photo<input type="file" id="cover" accept="image/*" hidden></label></div><h2>Appearance</h2>${[['mode','Colour mode',['Navy Silver Gold','Auto','White','Dark']],['accent','Theme colour',Object.keys(ACC)],['bg','Background (white mode)',['White','Tinted']]].map(([k,l,o])=>`<label>${l}<select data-set="${k}">${o.map(v=>`<option ${D.set[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}<h2>Share with your partner</h2>${window.syncPanel?.()||''}<h2>Backup and move devices</h2><p><small>Your data stays in this browser only. To move it between phone and laptop, download a backup and load it on the other device.</small></p><div class="tools"><button class="btn" id="exp">Download backup</button><label class="btn ghost">Load backup<input type="file" id="imp" accept=".json" hidden></label></div>`}
 function list(k){
 const opts=k==='budget'||k==='vendors'?CATS:k==='event'?M.event[1].find(f=>f[0]==='ev')[2]:WHO;
 return`<h1>${M[k][0]}</h1>${k==='guests'?guestTabs():''}${k==='vendors'?`<div class="tools">${['Bride','Groom','Both'].map(w=>`<button class="btn ${w===vside?'':'ghost'}" data-vs="${w}">${w==='Both'?'Shared':w+' side'} (${D.vendors.filter(v=>(v.side||'Groom')===w).length})</button>`).join('')}</div>`:''}${k==='tasks'?taskChart():''}<div class="tools"><button class="btn" data-edit="${k}:">Add</button><input id="q" placeholder="Search" value="${esc(q)}">${k!=='payments'&&k!=='guests'?`<select id="f"><option value="">All</option>${opts.map(o=>`<option ${o===filter?'selected':''}>${o}</option>`).join('')}</select>`:''}</div>${k==='event'?gantt()+'<h2>All activities and roles</h2>':''}<div id="list">${items(k)}</div>`}
