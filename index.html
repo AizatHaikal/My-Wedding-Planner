@@ -132,13 +132,10 @@ const removeEntry=(k,i)=>{const x=D[k].find(v=>v.id===i);if(!x)return;D[k]=D[k].
 const isImg=k=>(FILES[k]||'').startsWith('data:image');
 const COL=['#0f5c4d','#c79a3b','#b3372f','#3d7ea6','#8a5a9e','#d97b9c','#6b8f3a','#e08a2e','#56706a','#9aa5a2'];
 function charts(){
-const v=CATS.map(c=>sum(D.budget.filter(x=>x.cat===c),plan)),t=sum(v,x=>x);let at=0;
-const stops=v.map((n,i)=>{const a=at;at+=t?n/t*100:0;return`${COL[i]} ${a}% ${at}%`}).join(',');
 const cols=(a)=>{const max=Math.max(1,...a.map(x=>x[1]));return`<div class="cols">${a.map(([l,n])=>`<div>${rm(n)}<i style="height:${Math.max(0,n)/max*100}px"></i>${l}</div>`).join('')}</div>`};
 const months={};D.payments.forEach(p=>{const k=(p.date||'').slice(0,7);if(k)months[k]=(months[k]||0)+num(p.amt)});
 const m=Object.keys(months).sort().slice(-12).map(k=>[new Date(k+'-01T00:00').toLocaleDateString('en-MY',{month:'short',year:'2-digit'}),months[k]]);
-return`<h2>Where the budget goes</h2><div class="box">${t?`<div class="donut" style="background:conic-gradient(${stops})"></div>${CATS.map((c,i)=>v[i]?`<div><span class="key" style="background:${COL[i]}"></span>${c}: ${rm(v[i])} (${Math.round(v[i]/t*100)}%)</div>`:'').join('')}`:'Add amounts in Budget to see this chart.'}</div>
-<h2>Planned and paid</h2><div class="box">${cols(['Groom','Bride'].flatMap(w=>[[w+' planned',sum(D.budget,x=>share(x,w))],[w+' paid',paidBy(w)]]))}</div>
+return`<h2>Planned and paid</h2><div class="box">${cols(['Groom','Bride'].flatMap(w=>[[w+' planned',sum(D.budget,x=>share(x,w))],[w+' paid',paidBy(w)]]))}</div>
 <h2>Payments by month</h2><div class="box">${m.length?cols(m):'Log a payment with a date to see this chart.'}</div>`}
 function gantt(){
 const days=[['Akad nikah',D.set.akad],...sandings().map(([e,k])=>[e,D.set[k]])].sort((a,b)=>(a[1]||'9').localeCompare(b[1]||'9'));
@@ -198,13 +195,9 @@ ${other>0.004?`<div class="ln"><span>Payments for removed items</span><span>${rm
 ${over>0.004?`<p><small>${rm(over)} was paid above item cost and is deducted from the total still to pay.</small></p>`:''}
 ${unpriced.length?`<details><summary><span>Items with no price yet</span><span>${unpriced.length}</span></summary>${unpriced.map(x=>`<div class="ln" tabindex="0" role="button" data-edit="budget:${x.id}"><span>${esc(x.t)}</span><span>Add price</span></div>`).join('')}</details>`:''}</section>`}
 function home(){
-const s=D.set,cap=num(s.capG)+num(s.capB),planned=sum(D.budget,plan),paid=sum(D.payments,p=>p.amt);
 const prog=(l,a)=>{const n=a.filter(x=>x.done).length;return box(l,`${n}/${a.length}`,bar(a.length?n/a.length*100:0))};
-const cats=CATS.map(c=>{const l=D.budget.filter(x=>x.cat===c);return[c,sum(l,x=>share(x,'Groom')),sum(l,x=>share(x,'Bride')),sum(l,plan),sum(l,paidFor)]}).filter(r=>r[3]||r[4]);
-return`<div class="kpi four">${box('Total cost',rm(planned))}${box('Paid',rm(paid))}${box('Still to pay',rm(planned-paid))}${box('Cap left',rm(cap-planned))}</div>
-<div class="costs">${costing('Groom')}${costing('Bride')}</div>
+return`<div class="costs">${costing('Groom')}${costing('Bride')}</div>
 <div class="kpi">${prog('Timeline',D.tasks)}${prog('Documents',D.docs)}${box('Guest pax',sum(D.guests,g=>g.pax),`<small>Bride ${sum(D.guests.filter(g=>g.side==='Bride'),g=>g.pax)}, Groom ${sum(D.guests.filter(g=>g.side!=='Bride'),g=>g.pax)}</small>`)}</div>
-<h2>By category</h2><div class="box scroll"><table><tr><th>Category</th><th>Groom</th><th>Bride</th><th>Total</th><th>Paid</th></tr>${cats.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td>${rm(v)}</td>`).join('')}</tr>`).join('')}</table></div>
 ${nextUp()}${charts()}`}
 function savings(){
 const s=D.set,[y,m]=(s.start||iso(new Date()).slice(0,7)).split('-').map(Number);
