@@ -45,7 +45,7 @@ body{font-size:14px}main{padding-left:12px;padding-right:12px}h1{font-size:1.5re
 .item{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}.item>div:first-child{flex:1;min-width:0;cursor:pointer}.item small{display:block}.side{text-align:right;white-space:nowrap}.side b,.side small{display:block}.side span{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}
 .costs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:10px;align-items:start;margin:10px 0}.costs h2{margin-top:0}
 summary{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:600;cursor:pointer}
-.cost td,.cost th{padding:4px 2px;font-size:.8rem}.cost td:first-child{white-space:normal;overflow-wrap:anywhere;width:40%}.cost td:first-child span{cursor:pointer}.cost small{display:block}.cost .btn{padding:2px 6px}
+.cost td,.cost th{padding:4px 2px;font-size:.8rem}.cost td:first-child{white-space:normal;overflow-wrap:anywhere;width:40%}.cost td:first-child span{cursor:pointer}.cost small{display:block}.cost .btn{padding:2px 6px}.cost .del{display:block;margin:3px 0 0 auto;padding:1px 5px;font-size:.72rem}
 @media(max-width:420px){.costs .kpi b{font-size:.95rem}}
 </style></head><body>
 <nav id="nav"></nav><main id="main"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
@@ -123,7 +123,7 @@ const evid=(x,edit)=>(x.files||[]).filter(k=>okFile(FILES[k])).map((k,i)=>`<figu
 const migrate=()=>D.budget.forEach(x=>{if(x.act!=null&&x.act!=='')x.est=x.act;delete x.act})||D.payments.forEach(x=>{if(x.file){x.files=[...(x.files||[]),x.file];delete x.file}});
 async function attach(x,list){for(const f of list){try{const data=await prepare(f),n=id();putFile(n,data);(x.files??=[]).push(n);save()}catch(e){toast('Could not add '+f.name+'. Use a JPG, PNG or a PDF under 700 KB.')}}draw()}
 const toast=m=>{$('#toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',4000)};
-const armed=b=>{if(b.dataset.sure)return true;const old=b.textContent;b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.sure;b.textContent=old},3500);return false};
+const armed=(b,msg='Tap again to delete')=>{if(b.dataset.sure)return true;const old=b.textContent;b.dataset.sure=1;b.textContent=msg;setTimeout(()=>{delete b.dataset.sure;b.textContent=old},3500);return false};
 const ACC={Emerald:['#0f5c4d','#0f4a3f','#f2f6f4'],Navy:['#2a4f86','#1f3a5f','#f1f4f9'],Rose:['#a54e62','#843a4d','#fbf3f4'],Purple:['#6b4a8f','#513670','#f6f3fa']};
 function theme(){const s=D.set,h=document.documentElement,dark=s.mode==='Dark'||(s.mode!=='White'&&matchMedia('(prefers-color-scheme:dark)').matches),c=ACC[s.accent]||ACC.Emerald;
 h.dataset.mode=dark?'dark':'light';h.style.setProperty('--em',c[0]);h.style.setProperty('--hero',c[1]);
@@ -186,7 +186,7 @@ const bal=(c,p)=>c-p>0.004?rm(c-p):p-c>0.004?'Over '+rm(p-c):'Paid';
 const cats=CATS.map(cat=>{const l=rows.filter(r=>r.x.cat===cat&&(r.c||r.p));if(!l.length)return'';
 const c=sum(l,r=>r.c),p=sum(l,r=>r.p),due=sum(l,r=>Math.max(0,r.c-r.p));
 return`<details open><summary><span>${cat}</span><span>${due>0.004?rm(due)+' to pay':'Paid'}</span></summary><table class="cost"><tr><th>Item</th><th>Cost</th><th>Paid</th><th>To pay</th></tr>${l.map(r=>{const half=num(r.x.pct)>0&&num(r.x.pct)<100;
-return`<tr><td><span tabindex="0" role="button" data-edit="budget:${r.x.id}">${esc(r.x.t)}</span>${half&&r.c?`<small>Shared: ${Math.round(cut(r.x,w)*100)}% of ${rm(plan(r.x))}</small>`:''}</td><td>${rm(r.c)}</td><td>${rm(r.p)}</td><td>${r.c-r.p>0.004?`<button class="btn" data-pay="${r.x.id}" data-side="${w}" aria-label="Pay ${esc(r.x.t)}">${rm(r.c-r.p)}</button>`:bal(r.c,r.p)}</td></tr>`}).join('')}<tr class="strong"><td>Subtotal</td><td>${rm(c)}</td><td>${rm(p)}</td><td>${rm(due)}</td></tr></table></details>`}).join('');
+return`<tr><td><span tabindex="0" role="button" data-edit="budget:${r.x.id}">${esc(r.x.t)}</span>${half&&r.c?`<small>Shared: ${Math.round(cut(r.x,w)*100)}% of ${rm(plan(r.x))}</small>`:''}</td><td>${rm(r.c)}</td><td>${rm(r.p)}${r.p>0.004?`<button class="del" data-unpay="${r.x.id}" data-side="${w}" aria-label="Cancel payment for ${esc(r.x.t)}">Cancel pay</button>`:''}</td><td>${r.c-r.p>0.004?`<button class="btn" data-pay="${r.x.id}" data-side="${w}" aria-label="Pay ${esc(r.x.t)}">${rm(r.c-r.p)}</button>`:bal(r.c,r.p)}</td></tr>`}).join('')}<tr class="strong"><td>Subtotal</td><td>${rm(c)}</td><td>${rm(p)}</td><td>${rm(due)}</td></tr></table></details>`}).join('');
 return`<section class="box"><h2>${w} costing${name!==w?': '+esc(name):''}</h2>
 <div class="kpi">${box('Total cost',rm(total))}${box('Paid',rm(paid))}${box(left<0?'Paid extra':'Still to pay',rm(Math.abs(left)))}</div>${bar(total?paid/total*100:0)}
 ${cap?`<div class="ln ${total>cap?'bad':''}"><span>Budget cap ${rm(cap)}</span><span>${total>cap?'Over by '+rm(total-cap):rm(cap-total)+' left'}</span></div>`:''}
@@ -223,7 +223,7 @@ return`<h2>Planning at a glance</h2><div class="box">${Object.keys(g).sort().map
 let bside='All';
 function budgetCard(x){const w=bside,full=plan(x),c=w==='All'?full:share(x,w),p=w==='All'?paidFor(x):itemPaid(x,w),left=c-p;
 const split=full?`Groom ${rm(share(x,'Groom'))} | Bride ${rm(share(x,'Bride'))}`:num(x.pct)===100?'Groom pays':num(x.pct)===0?'Bride pays':'Shared';
-return`<div class="item"><div tabindex="0" role="button" data-edit="budget:${x.id}">${esc(x.t)}<small>${split}${x.vendor?' | '+esc(x.vendor):''}</small>${c?`<small class="${left<0?'bad':''}">Paid ${rm(p)} | ${left>0?'Balance '+rm(left):left<0?'Over by '+rm(-left):'Fully paid'}</small>${bar(p/c*100)}`:''}</div><div class="side"><b>${full?rm(c):'No cost'}</b>${w!=='All'&&num(x.pct)>0&&num(x.pct)<100&&full?`<small>half of ${rm(full)}</small>`:''}<span>${left>0?`<button class="btn" data-pay="${x.id}">Pay</button>`:''}<button class="del" data-del="budget:${x.id}">Delete</button></span></div></div>`}
+return`<div class="item"><div tabindex="0" role="button" data-edit="budget:${x.id}">${esc(x.t)}<small>${split}${x.vendor?' | '+esc(x.vendor):''}</small>${c?`<small class="${left<0?'bad':''}">Paid ${rm(p)} | ${left>0?'Balance '+rm(left):left<0?'Over by '+rm(-left):'Fully paid'}</small>${bar(p/c*100)}`:''}</div><div class="side"><b>${full?rm(c):'No cost'}</b>${w!=='All'&&num(x.pct)>0&&num(x.pct)<100&&full?`<small>half of ${rm(full)}</small>`:''}<span>${left>0?`<button class="btn" data-pay="${x.id}">Pay</button>`:''}${p>0.004?`<button class="del" data-unpay="${x.id}" data-side="${w}">Cancel pay</button>`:''}<button class="del" data-del="budget:${x.id}">Delete</button></span></div></div>`}
 function budgetList(a){const w=bside,mine=x=>w==='All'||cut(x,w)>0;
 const t=sum(D.budget,x=>w==='All'?plan(x):share(x,w)),p=w==='All'?sum(D.budget,paidFor):sum(D.budget,x=>itemPaid(x,w));
 return`<div class="seg">${['All','Groom','Bride'].map(v=>`<button class="btn ${v===w?'':'ghost'}" data-bs="${v}">${v}</button>`).join('')}</div><div class="kpi">${box('Total',rm(t))}${box('Paid',rm(p))}${box('Balance',rm(t-p))}</div>`+CATS.map(c=>{const l=a.filter(x=>x.cat===c&&mine(x));return l.length?`<h2>${c} <small>${rm(sum(l,x=>w==='All'?plan(x):share(x,w)))}</small></h2>`+l.map(budgetCard).join(''):''}).join('')}
@@ -264,6 +264,9 @@ if(vs){vside=vs.dataset.vs;draw()}
 const py=e.target.closest('[data-pay]');
 if(py){const b=D.budget.find(x=>x.id===py.dataset.pay);const w=py.dataset.side||(tab==='budget'?bside:'All');
 edit('payments','',{t:b.id,amt:Math.max(0,w==='All'?plan(b)-paidFor(b):share(b,w)-itemPaid(b,w)),who:w==='All'?'Shared':w,date:iso(new Date())})}
+const up=e.target.closest('[data-unpay]');
+if(up){const w=up.dataset.side,p=D.payments.filter(p=>p.t===up.dataset.unpay&&(w==='All'||payShare(p,w)>0)).pop();
+if(p&&armed(up,'Tap again: '+rm(p.amt)+(p.who==='Shared'?' (both)':''))){const y=scrollY;removeEntry('payments',p.id);scrollTo(0,y);toast('Payment of '+rm(p.amt)+' cancelled')}return}
 const fl=e.target.closest('[data-flow]');
 if(fl){D.event.push(...flowRows(fl.dataset.flow));save();draw()}
 const db=e.target.closest('[data-del]');
