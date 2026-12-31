@@ -36,19 +36,26 @@ dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width
 .key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .cols{display:flex;gap:8px;align-items:flex-end;height:150px;overflow-x:auto}.cols div{flex:1 0 44px;text-align:center;font-size:.72rem}.cols i{display:block;background:var(--em);border-radius:4px 4px 0 0;margin-top:2px}
 body,button,input,select,textarea{text-transform:capitalize}input[name=link],input[name=note]{text-transform:none}
+body{font-size:14px}main{padding-left:12px;padding-right:12px}h1{font-size:1.5rem}h2{font-size:1.05rem;margin:14px 0 6px}h3{margin:0 0 4px;font-size:1rem}
+.hero{padding:14px}.hero .big{font-size:3.2rem}.songket{margin-bottom:8px}.box{padding:8px 10px}.box b{font-size:1.1rem}.row{padding:7px 0;gap:8px}.btn{padding:6px 12px}.del{padding:4px 8px}input,select{padding:7px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg{display:flex;gap:6px;margin:6px 0}.seg button{flex:1}
+@media(min-width:700px){.kpi.four{grid-template-columns:repeat(4,1fr)}}@media(max-width:699px){.kpi.four{grid-template-columns:1fr 1fr}}@media(max-width:420px){.two{grid-template-columns:1fr}}
+.ln{display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px dotted var(--line)}.strong{font-weight:600}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{text-align:right;padding:4px;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}
+.item{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}.item>div:first-child{flex:1;min-width:0;cursor:pointer}.item small{display:block}.side{text-align:right;white-space:nowrap}.side b,.side small{display:block}.side span{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}
 </style></head><body>
 <nav id="nav"></nav><main id="main"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script>
 const KEY='wedding-planner-v1',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const rm=n=>(n<0?'-':'')+'RM '+Math.abs(Math.round(n||0)).toLocaleString('en-MY'),num=v=>+v||0;
+const rm=n=>(n<0?'-':'')+'RM '+(Math.round(Math.abs(n||0)*100)/100).toLocaleString('en-MY'),num=v=>+v||0;
 const sum=(a,f)=>a.reduce((t,x)=>t+num(f(x)),0);
 const CATS=['Nikah & legal','Venue & catering','Pelamin & decor','Attire & beauty','Photo & media','Hantaran & rings','Invitations & gifts','Stay & travel','Program & crew','Contingency'];
 const WHO=['Groom','Bride','Both'],YN=['No','Yes'];
 // field: [key,label,type or options]
 const M={
 budget:['Budget',[['t','What is it?'],['est','Cost (RM)','number'],['pct','Who pays?','payer'],['cat','Category',CATS],['vendor','Vendor'],['note','Notes']]],
-payments:['Payments',[['t','For which item?','item'],['amt','Amount paid (RM)','number'],['who','Paid by',['Groom','Bride']],['date','Date','date'],['note','Notes']]],
+payments:['Payments',[['t','For which item?','item'],['amt','Amount paid (RM)','number'],['who','Paid by',['Shared','Groom','Bride']],['date','Date','date'],['note','Notes']]],
 tasks:['Timeline',[['t','Task'],['who','Who',WHO],['due','Date (blank = automatic)','date'],['time','Time','time'],['note','Remarks']]],
 docs:['Documents',[['t','Document or step'],['who','Who',WHO],['due','Due date (blank = automatic)','date'],['note','Copies or remarks']]],
 guests:['Guests',[['t','Name or family'],['side','Side',['Groom','Bride']],['pax','Pax invited','number'],['rsvp','RSVP',['Pending','Attending','Not attending']],['phone','Phone','tel'],['note','Remarks']]],
@@ -127,7 +134,7 @@ const cols=(a)=>{const max=Math.max(1,...a.map(x=>x[1]));return`<div class="cols
 const months={};D.payments.forEach(p=>{const k=(p.date||'').slice(0,7);if(k)months[k]=(months[k]||0)+num(p.amt)});
 const m=Object.keys(months).sort().slice(-12).map(k=>[new Date(k+'-01T00:00').toLocaleDateString('en-MY',{month:'short',year:'2-digit'}),months[k]]);
 return`<h2>Where the budget goes</h2><div class="box">${t?`<div class="donut" style="background:conic-gradient(${stops})"></div>${CATS.map((c,i)=>v[i]?`<div><span class="key" style="background:${COL[i]}"></span>${c}: ${rm(v[i])} (${Math.round(v[i]/t*100)}%)</div>`:'').join('')}`:'Add amounts in Budget to see this chart.'}</div>
-<h2>Planned and paid</h2><div class="box">${cols(['Groom','Bride'].flatMap(w=>[[w+' planned',sum(D.budget,x=>share(x,w))],[w+' paid',sum(D.payments.filter(p=>p.who===w),p=>p.amt)]]))}</div>
+<h2>Planned and paid</h2><div class="box">${cols(['Groom','Bride'].flatMap(w=>[[w+' planned',sum(D.budget,x=>share(x,w))],[w+' paid',paidBy(w)]]))}</div>
 <h2>Payments by month</h2><div class="box">${m.length?cols(m):'Log a payment with a date to see this chart.'}</div>`}
 function gantt(){
 const days=[['Akad nikah',D.set.akad],...sandings().map(([e,k])=>[e,D.set[k]])].sort((a,b)=>(a[1]||'9').localeCompare(b[1]||'9'));
@@ -144,6 +151,12 @@ const s=D.set,days=s.akad?Math.max(0,Math.ceil((new Date(s.akad+'T00:00')-new Da
 return`${isImg('cover')?`<img class="cover" src="${FILES.cover}" alt="Couple">`:''}<div class="hero"><h1>${esc([s.groom,s.bride].filter(Boolean).join(' & ')||'Our wedding')}</h1><div class="big">${days??'?'}</div>${days==null?'<button class="btn" data-go="setup">Set your akad date</button>':'days to the akad, '+nice(s.akad)}</div><div class="songket"></div>`}
 const gallery=()=>`<h1>Pictures</h1><div class="tools"><button class="btn" data-edit="gallery:">Add</button></div><div class="grid gal">${D.gallery.map(x=>`<div tabindex="0" role="button" data-edit="gallery:${x.id}">${isImg(x.file)?`<img src="${FILES[x.file]}" alt="">`:''}<small>${esc(x.t)}</small><br><button class="del" data-del="gallery:${x.id}">Delete</button></div>`).join('')||'<p>Add outfit, pelamin or venue ideas here.</p>'}</div>`;
 const plan=x=>num(x.act!==''&&x.act!=null?x.act:x.est),share=(x,w)=>plan(x)*(w==='Groom'?num(x.pct):100-num(x.pct))/100;
+const cut=(x,w)=>(w==='Groom'?num(x?.pct??50):100-num(x?.pct??50))/100;
+const payShare=(p,w)=>p.who==='Shared'?num(p.amt)*cut(D.budget.find(b=>b.id===p.t),w):p.who===w?num(p.amt):0;
+const paidBy=(w,list=D.payments)=>sum(list,p=>payShare(p,w));
+const itemPaid=(x,w)=>paidBy(w,D.payments.filter(p=>p.t===x.id));
+// one-time fix: earlier payments on half-shared items counted fully to one side
+function splitFix(){if(D.set.split)return;const half=D.payments.filter(p=>num(D.budget.find(b=>b.id===p.t)?.pct)===50);half.forEach(p=>p.who='Shared');D.set.split=1;if(half.length)save()}
 const paidFor=x=>sum(D.payments.filter(p=>p.t===x.id),p=>p.amt);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function due(x){if(x.due)return x.due;if(!D.set.akad||x.days==null)return'';const d=new Date(D.set.akad+'T00:00');d.setDate(d.getDate()-x.days);return iso(d)}
@@ -155,7 +168,7 @@ let tab='front',q='',filter='';
 function row(k,x){
 let info='';
 if(k==='budget')info=`${x.cat} | ${rm(plan(x))} | paid ${rm(paidFor(x))}`;
-if(k==='payments')info=`${nice(x.date)} | ${x.who||''} | ${rm(x.amt)}`;
+if(k==='payments')info=`${nice(x.date)} | ${rm(x.amt)} | Groom ${rm(payShare(x,'Groom'))}, Bride ${rm(payShare(x,'Bride'))}`;
 if(k==='tasks'||k==='docs')info=`<span class="${late(x)?'bad':''}">${x.who||''} ${nice(due(x))} ${x.time||''}${late(x)?' (overdue)':''}</span>`;
 if(k==='guests')info=`${x.side||''} | ${num(x.pax)} pax | ${x.rsvp||'Pending'}`;
 if(k==='vendors')info=`${x.cat||''} | ${rm(x.price)}${x.sel==='Yes'?' | Selected':''}`;
@@ -164,20 +177,25 @@ if(k==='event')info=`${x.ev||''} ${nice(x.date)} ${x.time||''}${x.end?' - '+x.en
 const name=k==='payments'?(D.budget.find(b=>b.id===x.t)||{}).t||'Removed item':x.t;
 if(k==='payments')return`<div style="border-bottom:1px solid var(--line)"><div class="row" style="border:0"><div tabindex="0" role="button" data-edit="payments:${x.id}">${esc(name)}<br><small>${info}</small></div><button class="del" data-del="payments:${x.id}">Delete</button></div><div class="ev">${evid(x)}<label class="btn ghost">Add receipt or picture<input type="file" data-att="${x.id}" accept="image/*,application/pdf" multiple hidden></label>${(x.files||[]).length?'':'<small class="bad">No evidence yet</small>'}</div></div>`;
 return`<div class="row ${x.done?'done':''}">${CHECK.includes(k)?`<input type="checkbox" aria-label="Done: ${esc(name)}" data-check="${k}:${x.id}" ${x.done?'checked':''}>`:''}<div tabindex="0" role="button" data-edit="${k}:${x.id}">${esc(name)}<br><small>${info}</small></div>${isImg(x.file)?`<img class="thumb" src="${FILES[x.file]}" alt="">`:''}<button class="del" data-del="${k}:${x.id}">Delete</button></div>`}
+function sideCard(w){const s=D.set,cap=num(w==='Groom'?s.capG:s.capB),half=x=>num(x.pct)>0&&num(x.pct)<100;
+const own=sum(D.budget.filter(x=>!half(x)),x=>share(x,w)),sh=sum(D.budget.filter(half),x=>share(x,w)),total=own+sh,paid=paidBy(w),left=cap-total;
+const line=(l,v,c='')=>`<div class="ln ${c}"><span>${l}</span><span>${v}</span></div>`;
+return`<div class="box"><h3>${esc(w==='Groom'?s.groom||w:s.bride||w)} <small>${w}</small></h3>${line('Own items',rm(own))}${line('Half of shared',rm(sh))}${line('Total planned',rm(total),'strong')}${line('Paid',rm(paid))}${line('Still to pay',rm(total-paid),'strong')}${bar(total?paid/total*100:0)}${line('Budget cap',rm(cap))}${line(left<0?'Over cap':'Cap left',rm(Math.abs(left)),left<0?'bad':'')}</div>`}
 function home(){
 const s=D.set,cap=num(s.capG)+num(s.capB),planned=sum(D.budget,plan),paid=sum(D.payments,p=>p.amt);
-const days=s.akad?Math.max(0,Math.ceil((new Date(s.akad+'T00:00')-new Date())/864e5)):null;
-const prog=(l,a)=>{const n=a.filter(x=>x.done).length;return box(l,`${n} of ${a.length}`,bar(n/a.length*100))};
-return`<div class="grid">${box('Budget cap',rm(cap))}${box('Planned',rm(planned),cap&&planned>cap?'<small class="bad">Over the cap</small>':bar(planned/cap*100))}${box('Paid',rm(paid),bar(paid/planned*100))}${box('Still to pay',rm(planned-paid))}</div>
-<h2>Each side</h2><div class="grid">${['Groom','Bride'].map(w=>{const c=num(w==='Groom'?s.capG:s.capB),p=sum(D.budget,x=>share(x,w));return box(w,rm(p)+' planned',bar(p/c*100)+`<small class="${c&&p>c?'bad':''}">Cap ${rm(c)}, paid ${rm(sum(D.payments.filter(x=>x.who===w),x=>x.amt))}</small>`)}).join('')}</div>
-<h2>Progress</h2><div class="grid">${prog('Timeline',D.tasks)}${prog('Documents',D.docs)}${box('Guest pax',sum(D.guests,g=>g.pax),`<small>Bride ${sum(D.guests.filter(g=>g.side==='Bride'),g=>g.pax)}, groom ${sum(D.guests.filter(g=>g.side!=='Bride'),g=>g.pax)}, ${sum(D.guests.filter(g=>g.rsvp==='Attending'),g=>g.pax)} confirmed</small>`)}</div>
+const prog=(l,a)=>{const n=a.filter(x=>x.done).length;return box(l,`${n}/${a.length}`,bar(a.length?n/a.length*100:0))};
+const cats=CATS.map(c=>{const l=D.budget.filter(x=>x.cat===c);return[c,sum(l,x=>share(x,'Groom')),sum(l,x=>share(x,'Bride')),sum(l,plan),sum(l,paidFor)]}).filter(r=>r[3]||r[4]);
+return`<div class="kpi four">${box('Total cost',rm(planned))}${box('Paid',rm(paid))}${box('Still to pay',rm(planned-paid))}${box('Cap left',rm(cap-planned))}</div>
+<div class="two">${sideCard('Groom')}${sideCard('Bride')}</div>
+<div class="kpi">${prog('Timeline',D.tasks)}${prog('Documents',D.docs)}${box('Guest pax',sum(D.guests,g=>g.pax),`<small>Bride ${sum(D.guests.filter(g=>g.side==='Bride'),g=>g.pax)}, Groom ${sum(D.guests.filter(g=>g.side!=='Bride'),g=>g.pax)}</small>`)}</div>
+<h2>By category</h2><div class="box scroll"><table><tr><th>Category</th><th>Groom</th><th>Bride</th><th>Total</th><th>Paid</th></tr>${cats.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td>${rm(v)}</td>`).join('')}</tr>`).join('')}</table></div>
 ${nextUp()}${charts()}`}
 function savings(){
 const s=D.set,[y,m]=(s.start||iso(new Date()).slice(0,7)).split('-').map(Number);
 const a=s.akad?new Date(s.akad+'T00:00'):null,n=a?Math.max(1,(a.getFullYear()-y)*12+a.getMonth()+2-m):0;
 const bal={G:num(s.openG),B:num(s.openB)};let h='<h1>Savings</h1><p><small>Enter what you save each month. Payments are deducted and the balance carries forward.</small></p>';
 for(let i=0;i<Math.max(24,n);i++){const d=new Date(y,m-1+i,1),k=iso(d).slice(0,7);
-h+=`<h2>${d.toLocaleDateString('en-MY',{month:'long',year:'numeric'})}</h2><div class="grid">`+['G','B'].map(w=>{const who=w==='G'?'Groom':'Bride',v=(D.saved[k]||{})[w]??'';bal[w]+=num(v)-sum(D.payments.filter(p=>p.who===who&&(p.date||'').startsWith(k)),p=>p.amt);
+h+=`<h2>${d.toLocaleDateString('en-MY',{month:'long',year:'numeric'})}</h2><div class="grid">`+['G','B'].map(w=>{const who=w==='G'?'Groom':'Bride',v=(D.saved[k]||{})[w]??'';bal[w]+=num(v)-paidBy(who,D.payments.filter(p=>(p.date||'').startsWith(k)));
 const t=i<n?Math.max(0,num(s['cap'+w])-num(s['open'+w]))/n:0;
 return`<label class="box">${who} saved (target ${rm(t)})<input type="number" inputmode="decimal" data-save="${k}:${w}" value="${esc(v)}"><small class="${bal[w]<0?'bad':''}">Balance ${rm(bal[w])}</small></label>`}).join('')+'</div>'}
 return h}
@@ -193,10 +211,13 @@ let vside='Bride';
 const monthName=k=>k?new Date(k+'-01T00:00').toLocaleDateString('en-MY',{month:'long',year:'numeric'}):'No date yet';
 function taskChart(){const g={};D.tasks.forEach(x=>{(g[due(x).slice(0,7)]??=[]).push(x)});const max=Math.max(1,...Object.values(g).map(a=>a.length));
 return`<h2>Planning at a glance</h2><div class="box">${Object.keys(g).sort().map(k=>{const n=g[k].length,d=g[k].filter(x=>x.done).length,o=g[k].filter(late).length;return`<div class="gr" style="cursor:default"><span>${monthName(k)}<br><small class="${o?'bad':''}">${d} of ${n} done${o?', '+o+' overdue':''}</small></span><div class="bar" style="height:16px;width:${n/max*100}%"><i style="width:${d/n*100}%"></i></div></div>`}).join('')}<small>Longer bar means more tasks. Gold shows what is done.</small></div><h2>All tasks</h2>`}
-function budgetCard(x){const c=plan(x),p=paidFor(x),left=c-p,who=num(x.pct)===100?'Groom pays':num(x.pct)===0?'Bride pays':num(x.pct)===50?'Shared half':'Groom '+num(x.pct)+'%';
-return`<div class="box" style="margin-bottom:8px"><div class="row" style="border:0;padding:0"><div tabindex="0" role="button" data-edit="budget:${x.id}">${esc(x.t)}<br><small>${who}</small></div><b style="margin:0">${c?rm(c):'No cost yet'}</b></div>${c?bar(p/c*100)+`<small class="${left<0?'bad':''}">Paid ${rm(p)}. ${left>0?'Balance '+rm(left):left<0?'Over by '+rm(-left):'Fully paid'}</small>`:''}<div class="tools" style="margin:8px 0 0">${c?`<button class="btn" data-pay="${x.id}">Pay</button>`:''}<button class="btn ghost" data-edit="budget:${x.id}">${c?'Edit':'Set cost'}</button><button class="del" data-del="budget:${x.id}">Delete</button></div></div>`}
-function budgetList(a){const t=sum(D.budget,plan),p=sum(D.budget,paidFor);
-return`<div class="grid">${box('Total cost',rm(t))}${box('Paid',rm(p))}${box('Balance',rm(t-p))}</div>`+CATS.map(c=>{const l=a.filter(x=>x.cat===c);return l.length?`<h2>${c}</h2>`+l.map(budgetCard).join(''):''}).join('')}
+let bside='All';
+function budgetCard(x){const w=bside,full=plan(x),c=w==='All'?full:share(x,w),p=w==='All'?paidFor(x):itemPaid(x,w),left=c-p;
+const split=full?`Groom ${rm(share(x,'Groom'))} | Bride ${rm(share(x,'Bride'))}`:num(x.pct)===100?'Groom pays':num(x.pct)===0?'Bride pays':'Shared';
+return`<div class="item"><div tabindex="0" role="button" data-edit="budget:${x.id}">${esc(x.t)}<small>${split}${x.vendor?' | '+esc(x.vendor):''}</small>${c?`<small class="${left<0?'bad':''}">Paid ${rm(p)} | ${left>0?'Balance '+rm(left):left<0?'Over by '+rm(-left):'Fully paid'}</small>${bar(p/c*100)}`:''}</div><div class="side"><b>${full?rm(c):'No cost'}</b>${w!=='All'&&num(x.pct)>0&&num(x.pct)<100&&full?`<small>half of ${rm(full)}</small>`:''}<span>${left>0?`<button class="btn" data-pay="${x.id}">Pay</button>`:''}<button class="del" data-del="budget:${x.id}">Delete</button></span></div></div>`}
+function budgetList(a){const w=bside,mine=x=>w==='All'||cut(x,w)>0;
+const t=sum(D.budget,x=>w==='All'?plan(x):share(x,w)),p=w==='All'?sum(D.budget,paidFor):sum(D.budget,x=>itemPaid(x,w));
+return`<div class="seg">${['All','Groom','Bride'].map(v=>`<button class="btn ${v===w?'':'ghost'}" data-bs="${v}">${v}</button>`).join('')}</div><div class="kpi">${box('Total',rm(t))}${box('Paid',rm(p))}${box('Balance',rm(t-p))}</div>`+CATS.map(c=>{const l=a.filter(x=>x.cat===c&&mine(x));return l.length?`<h2>${c} <small>${rm(sum(l,x=>w==='All'?plan(x):share(x,w)))}</small></h2>`+l.map(budgetCard).join(''):''}).join('')}
 function nextUp(){const open=k=>D[k].filter(x=>!x.done).sort((a,b)=>(due(a)||'9').localeCompare(due(b)||'9'));
 const sec=(title,h,go,label)=>`<div class="box" style="margin-bottom:10px"><h2 style="margin-top:0">${title}</h2>${h||'<small>Nothing waiting.</small>'}<div class="tools"><button class="btn ghost" data-go="${go}">${label}</button></div></div>`;
 const owe=D.budget.filter(x=>plan(x)>paidFor(x)).sort((a,b)=>(plan(b)-paidFor(b))-(plan(a)-paidFor(a))).slice(0,4);
@@ -227,10 +248,13 @@ document.addEventListener('click',e=>{
 const g=e.target.closest('[data-go]'),ed=e.target.closest('[data-edit]');
 const gs=e.target.closest('[data-gs]');
 if(gs){gside=gs.dataset.gs;draw()}
+const bs=e.target.closest('[data-bs]');
+if(bs){bside=bs.dataset.bs;draw()}
 const vs=e.target.closest('[data-vs]');
 if(vs){vside=vs.dataset.vs;draw()}
 const py=e.target.closest('[data-pay]');
-if(py){const b=D.budget.find(x=>x.id===py.dataset.pay);edit('payments','',{t:b.id,amt:Math.max(0,plan(b)-paidFor(b)),who:num(b.pct)===0?'Bride':'Groom',date:iso(new Date())})}
+if(py){const b=D.budget.find(x=>x.id===py.dataset.pay);const w=tab==='budget'?bside:'All';
+edit('payments','',{t:b.id,amt:Math.max(0,w==='All'?plan(b)-paidFor(b):share(b,w)-itemPaid(b,w)),who:w==='All'?'Shared':w,date:iso(new Date())})}
 const fl=e.target.closest('[data-flow]');
 if(fl){D.event.push(...flowRows(fl.dataset.flow));save();draw()}
 const db=e.target.closest('[data-del]');
@@ -250,8 +274,9 @@ if(d.set){D.set[d.set]=t.value;save();theme();if(d.set==='majlis'){applyMajlis()
 if(d.save){const[k,w]=d.save.split(':');(D.saved[k]??={})[w]=t.value;save();const y=scrollY;draw();scrollTo(0,y)}
 if(d.att)attach(D.payments.find(x=>x.id===d.att),[...t.files]);
 if(t.id==='cover'&&t.files[0])prepare(t.files[0]).then(v=>{putFile('cover',v);draw()}).catch(()=>toast('Could not add that picture.'));
-if(t.id==='imp'&&t.files[0])t.files[0].text().then(s=>{const n=JSON.parse(s);if(!n.set||!n.saved||!Object.keys(M).every(k=>k==='gallery'||Array.isArray(n[k])))throw 0;if(confirm('Replace the data on this device with the backup?')){const files=n.files||{};delete n.files;n.gallery??=[];Object.keys(FILES).forEach(delFile);for(const k in files)if(okFile(files[k]))putFile(k,files[k]);D=n;migrate();addJoint();applyMajlis();theme();canSave=true;save();draw();toast('Backup loaded')}}).catch(()=>toast('That file is not a planner backup.'))});
+if(t.id==='imp'&&t.files[0])t.files[0].text().then(s=>{const n=JSON.parse(s);if(!n.set||!n.saved||!Object.keys(M).every(k=>k==='gallery'||Array.isArray(n[k])))throw 0;if(confirm('Replace the data on this device with the backup?')){const files=n.files||{};delete n.files;n.gallery??=[];Object.keys(FILES).forEach(delFile);for(const k in files)if(okFile(files[k]))putFile(k,files[k]);D=n;migrate();splitFix();addJoint();applyMajlis();theme();canSave=true;save();draw();toast('Backup loaded')}}).catch(()=>toast('That file is not a planner backup.'))});
 migrate();
+splitFix();
 addJoint();applyMajlis();
 theme();
 draw();
